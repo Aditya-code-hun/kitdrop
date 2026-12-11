@@ -78,7 +78,11 @@ export default function CreateKitPage() {
         .select('*')
         .eq('id', user.id)
         .single();
-      if (data) setProfile(data);
+      if (!data) {
+        router.replace('/onboarding');
+        return;
+      }
+      setProfile(data);
     }
     loadUser();
   }, [router]);
