@@ -23,7 +23,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/login?error=supabase_configuration_missing', requestUrl.origin));
   }
 
-  const supabase = createServerClient(supabaseUrl.replace(/\/+$/, ''), supabaseAnonKey, {
+  const cleanedUrl = supabaseUrl.replace(/^(['"])(.*)\\1$/, '$2').trim()
+    .replace(/^https?:\\/\\//i, (scheme) => scheme.toLowerCase())
+    .replace(/\\/+$/, '');
+  let validUrl: URL;
+  try {
+    validUrl = new URL(cleanedUrl);
+  } catch {
+    return NextResponse.redirect(new URL('/login?error=invalid_supabase_url', requestUrl.origin));
+  }
+  const supabase = createServerClient(validUrl.origin, supabaseAnonKey, {
     cookies: {
       getAll() { return cookieStore.getAll(); },
       setAll(cookiesToSet) {
