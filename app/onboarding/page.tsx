@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 const NICHES = ['Tech & AI', 'Finance & Education', 'Business & SaaS', 'Fitness & Health', 'Fashion & Lifestyle', 'Entertainment & Memes'];
 
-export default function OnboardingPage() {
+function OnboardingForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const refCode = searchParams.get('ref') || '';
@@ -87,5 +87,14 @@ export default function OnboardingPage() {
         </form>
       </div>
     </main>
+  );
+}
+
+
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center"><p className="text-sm text-zinc-400">Loading onboarding...</p></main>}>
+      <OnboardingForm />
+    </Suspense>
   );
 }
