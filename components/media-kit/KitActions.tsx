@@ -23,7 +23,7 @@ export default function KitActions({
   const kitUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/${username}`
-      : `https://kitdrop.vercel.app/${username}`;
+      : `https://kitdrop-three.vercel.app/${username}`;
 
   const whatsappText = encodeURIComponent(
     `Hi! Sharing ${creatorName}'s (${niche}) verified Instagram Media Kit — ${followers.toLocaleString()} followers, ${engagementRate}% engagement, & campaign rates:\n${kitUrl}`

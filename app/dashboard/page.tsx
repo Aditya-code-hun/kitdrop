@@ -64,7 +64,7 @@ export default async function DashboardPage() {
             Share your creator referral link. Whenever another creator upgrades to Pro or buys a Deal Pass, you earn 35%.
           </p>
           <code className="block p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-emerald-300 select-all">
-            https://kitdrop.vercel.app/signup?ref={profile.username}
+            https://kitdrop-three.vercel.app/signup?ref={profile.username}
           </code>
         </div>
 
