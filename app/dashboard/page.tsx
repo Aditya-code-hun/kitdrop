@@ -14,7 +14,7 @@ export default async function DashboardPage() {
     .eq('id', user.id)
     .single();
 
-  if (!profile) redirect('/create-kit');
+  if (!profile) redirect('/onboarding');
 
   const { data: kit } = await supabase
     .from('media_kits')
