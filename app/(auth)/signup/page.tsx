@@ -33,6 +33,7 @@ function SignupForm() {
     setLoading(true);
     setError('');
 
+    try {
     const cleanUsername = username.toLowerCase().replace(/[^a-z0-9_]/g, '');
     if (cleanUsername.length < 3) {
       setError('Username must be at least 3 characters (letters, numbers, underscore).');
@@ -43,11 +44,15 @@ function SignupForm() {
     const supabase = createClient();
 
     // Check username availability first
-    const { data: existing } = await supabase
+    const { data: existing, error: usernameCheckError } = await supabase
       .from('profiles')
       .select('username')
       .eq('username', cleanUsername)
       .maybeSingle();
+
+    if (usernameCheckError) {
+      throw new Error(`Could not check username availability: ${usernameCheckError.message}`);
+    }
 
     if (existing) {
       setError('That KitDrop username is already taken. Try another one.');
@@ -84,6 +89,11 @@ function SignupForm() {
 
     router.push('/create-kit');
     router.refresh();
+    } catch (err: unknown) {
+      console.error('Signup error:', err);
+      setError(err instanceof Error ? err.message : 'An unexpected signup error occurred.');
+      setLoading(false);
+    }
   }
 
   return (
