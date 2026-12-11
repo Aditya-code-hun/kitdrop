@@ -62,17 +62,15 @@ function OnboardingForm() {
     setUsernameMessage('Checking availability...');
     const timer = setTimeout(async () => {
       const supabase = createClient();
-      const { data, error: checkError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('username', candidate)
-        .maybeSingle();
+      const { data, error: checkError } = await supabase.rpc('is_username_available', {
+        candidate_username: candidate,
+      });
 
       if (!active) return;
       if (checkError) {
         setUsernameStatus('error');
-        setUsernameMessage('Could not check availability. You can still try saving.');
-      } else if (data && data.id !== userId) {
+        setUsernameMessage('Username check is temporarily unavailable. Try saving; duplicate usernames are still blocked.');
+      } else if (data === false) {
         setUsernameStatus('taken');
         setUsernameMessage('This username is already taken.');
       } else {
@@ -103,10 +101,11 @@ function OnboardingForm() {
       if (!fullName.trim()) throw new Error('Enter your name.');
       if (!cleanHandle) throw new Error('Enter your Instagram handle.');
 
-      const { data: existing, error: checkError } = await supabase.from('profiles')
-        .select('id').eq('username', cleanUsername).maybeSingle();
-      if (checkError) throw new Error('Could not check username: ' + checkError.message);
-      if (existing && existing.id !== user.id) throw new Error('That KitDrop username is already taken.');
+      const { data: available, error: availabilityError } = await supabase.rpc('is_username_available', {
+        candidate_username: cleanUsername,
+      });
+      if (availabilityError) throw new Error('Username check failed. Please try again in a moment.');
+      if (available === false) throw new Error('That KitDrop username is already taken.');
 
       const { error: saveError } = await supabase.from('profiles').upsert({
         id: user.id,
@@ -117,6 +116,7 @@ function OnboardingForm() {
         niche,
         referred_by: refCode || null,
       }, { onConflict: 'id' });
+      if (saveError?.code === '23505') throw new Error('That KitDrop username is already taken. Try another one.');
       if (saveError) throw saveError;
 
       router.replace('/create-kit');
