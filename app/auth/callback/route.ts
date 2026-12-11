@@ -16,25 +16,33 @@ export async function GET(request: NextRequest) {
   }
 
   const cookieStore = await cookies();
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!rawUrl || !anonKey) {
     return NextResponse.redirect(new URL('/login?error=supabase_configuration_missing', requestUrl.origin));
   }
 
-  const cleanedUrl = supabaseUrl.replace(/^(['"])(.*)\\1$/, '$2').trim()
-    .replace(/^https?:\\/\\//i, (scheme) => scheme.toLowerCase())
-    .replace(/\\/+$/, '');
-  let validUrl: URL;
+  const cleanedUrl = rawUrl.replace(/^(['"])(.*)\1$/, '$2').trim()
+    .replace(/^https?:\/\//i, (scheme) => scheme.toLowerCase())
+    .replace(/\/+$/, '');
+
+  let projectUrl: URL;
   try {
-    validUrl = new URL(cleanedUrl);
+    projectUrl = new URL(cleanedUrl);
   } catch {
     return NextResponse.redirect(new URL('/login?error=invalid_supabase_url', requestUrl.origin));
   }
-  const supabase = createServerClient(validUrl.origin, supabaseAnonKey, {
+
+  if (projectUrl.protocol !== 'https:' && projectUrl.protocol !== 'http:') {
+    return NextResponse.redirect(new URL('/login?error=invalid_supabase_url', requestUrl.origin));
+  }
+
+  const supabase = createServerClient(projectUrl.origin, anonKey, {
     cookies: {
-      getAll() { return cookieStore.getAll(); },
+      getAll() {
+        return cookieStore.getAll();
+      },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
       },
