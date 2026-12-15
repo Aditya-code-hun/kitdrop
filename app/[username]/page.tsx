@@ -45,7 +45,7 @@ export default async function PublicKitPage({
 
   // Audience demographics are shown only for kits created after the explicit Insights upload flow.
   // Older records have no reliable provenance, so their stored demographic values are not trusted.
-  const insightsVerified = kit.insights_verified === true;
+  const insightsVerified = kit.insights_uploaded === true;
   const topCities: { city: string; percentage: number }[] = insightsVerified && Array.isArray(kit.top_cities)
     ? kit.top_cities
     : [];
