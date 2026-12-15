@@ -7,8 +7,8 @@ interface KitActionsProps {
   username: string;
   creatorName: string;
   niche: string;
-  followers: number;
-  engagementRate: number;
+  followers: number | null;
+  engagementRate: number | null;
 }
 
 export default function KitActions({
@@ -25,8 +25,17 @@ export default function KitActions({
       ? `${window.location.origin}/${username}`
       : `https://kitdrop-three.vercel.app/${username}`;
 
+  const metricSummary = [
+    followers !== null && Number.isFinite(followers) && followers > 0
+      ? `${followers.toLocaleString('en-IN')} followers`
+      : null,
+    engagementRate !== null && Number.isFinite(engagementRate) && engagementRate > 0
+      ? `${engagementRate}% engagement`
+      : null,
+  ].filter(Boolean).join(', ');
+
   const whatsappText = encodeURIComponent(
-    `Hi! Sharing ${creatorName}'s (${niche}) verified Instagram Media Kit — ${followers.toLocaleString()} followers, ${engagementRate}% engagement, & campaign rates:\n${kitUrl}`
+    `Hi! Sharing ${creatorName}'s (${niche}) Instagram media kit${metricSummary ? ` — ${metricSummary}` : ''}, with collaboration details:\n${kitUrl}`
   );
 
   function handleCopy() {

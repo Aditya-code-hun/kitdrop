@@ -39,6 +39,7 @@ create table public.media_kits (
   rate_story integer default 0,
   rate_post integer default 0,
   
+  insights_uploaded boolean not null default false,
   is_published boolean default true,
   updated_at timestamp with time zone default timezone('utc'::text, now()) not null
 );

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import KitActions from '@/components/media-kit/KitActions';
-import { Sparkles, CheckCircle2, MapPin, Users, TrendingUp } from 'lucide-react';
+import { Sparkles, MapPin, Users, TrendingUp } from 'lucide-react';
 
 export default async function PublicKitPage({
   params,
@@ -24,7 +24,8 @@ export default async function PublicKitPage({
     .from('media_kits')
     .select('*')
     .eq('user_id', profile.id)
-    .single();
+    .eq('is_published', true)
+    .maybeSingle();
 
   if (!kit) notFound();
 
@@ -42,9 +43,16 @@ export default async function PublicKitPage({
       ? 'bg-zinc-950/70 border-zinc-800'
       : 'bg-zinc-50/90 border-zinc-200/80';
 
-  const topCities: { city: string; percentage: number }[] = Array.isArray(kit.top_cities)
+  // Audience demographics are shown only for kits created after the explicit Insights upload flow.
+  // Older records have no reliable provenance, so their stored demographic values are not trusted.
+  const insightsUploaded = kit.insights_uploaded === true;
+  const topCities: { city: string; percentage: number }[] = insightsUploaded && Array.isArray(kit.top_cities)
     ? kit.top_cities
     : [];
+  const displayMetric = (value: number | string | null | undefined) => {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) && numeric > 0 ? numeric.toLocaleString('en-IN') : 'Not provided';
+  };
   const brandFits: string[] = Array.isArray(kit.brand_fit_categories)
     ? kit.brand_fit_categories
     : [];
@@ -56,8 +64,8 @@ export default async function PublicKitPage({
           username={profile.username}
           creatorName={profile.full_name || profile.username}
           niche={profile.niche}
-          followers={kit.followers}
-          engagementRate={kit.engagement_rate}
+          followers={insightsUploaded && Number(kit.followers) > 0 ? Number(kit.followers) : null}
+          engagementRate={insightsUploaded && Number(kit.engagement_rate) > 0 ? Number(kit.engagement_rate) : null}
         />
 
         {/* Printable Media Kit Sheet */}
@@ -68,17 +76,12 @@ export default async function PublicKitPage({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-6">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-2">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Verified Creator Media Kit • {profile.niche}
+                Creator Media Kit • {profile.niche}
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
                 {profile.full_name}
               </h1>
               <p className="text-sm opacity-70 mt-0.5">@{profile.instagram_handle}</p>
-            </div>
-            <div className="text-left sm:text-right">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600">
-                Open for Brand Partnerships
-              </span>
             </div>
           </div>
 
@@ -99,7 +102,7 @@ export default async function PublicKitPage({
                 <Users className="w-3.5 h-3.5 text-emerald-500" /> Followers
               </div>
               <p className="text-xl sm:text-2xl font-extrabold">
-                {Number(kit.followers).toLocaleString()}
+                {insightsUploaded ? displayMetric(kit.followers) : 'Not provided'}
               </p>
             </div>
             <div className={`p-4 rounded-2xl border ${cardClasses}`}>
@@ -107,7 +110,7 @@ export default async function PublicKitPage({
                 <TrendingUp className="w-3.5 h-3.5 text-emerald-500" /> 30-Day Reach
               </div>
               <p className="text-xl sm:text-2xl font-extrabold">
-                {Number(kit.accounts_reached).toLocaleString()}
+                {insightsUploaded ? displayMetric(kit.accounts_reached) : 'Not provided'}
               </p>
             </div>
             <div className={`p-4 rounded-2xl border ${cardClasses}`}>
@@ -115,7 +118,7 @@ export default async function PublicKitPage({
                 <Sparkles className="w-3.5 h-3.5 text-emerald-500" /> Engagement
               </div>
               <p className="text-xl sm:text-2xl font-extrabold text-emerald-600">
-                {kit.engagement_rate}%
+                {insightsUploaded && Number(kit.engagement_rate) > 0 ? `${kit.engagement_rate}%` : 'Not provided'}
               </p>
             </div>
           </div>
@@ -136,11 +139,11 @@ export default async function PublicKitPage({
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs opacity-65">Pan-India & Tier-1 Metro Audience</p>
+                <p className="text-xs opacity-65">City breakdown not provided.</p>
               )}
-              {kit.gender_split && (
+              {insightsUploaded && kit.gender_split && (Number(kit.gender_split.male) > 0 || Number(kit.gender_split.female) > 0) && (
                 <p className="mt-3 pt-3 border-t border-current/10 text-xs opacity-75">
-                  Gender Split: {kit.gender_split.male ?? 50}% Male / {kit.gender_split.female ?? 50}% Female
+                  Gender Split: {Number(kit.gender_split.male) || 0}% Male / {Number(kit.gender_split.female) || 0}% Female
                 </p>
               )}
             </div>
