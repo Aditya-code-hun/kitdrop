@@ -24,7 +24,8 @@ export default async function PublicKitPage({
     .from('media_kits')
     .select('*')
     .eq('user_id', profile.id)
-    .single();
+    .eq('is_published', true)
+    .maybeSingle();
 
   if (!kit) notFound();
 
@@ -68,7 +69,7 @@ export default async function PublicKitPage({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-6">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-2">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Verified Creator Media Kit • {profile.niche}
+                <CheckCircle2 className="w-3.5 h-3.5" /> Creator Media Kit • {profile.niche}
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
                 {profile.full_name}
@@ -77,7 +78,7 @@ export default async function PublicKitPage({
             </div>
             <div className="text-left sm:text-right">
               <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600">
-                Open for Brand Partnerships
+                
               </span>
             </div>
           </div>
@@ -136,11 +137,11 @@ export default async function PublicKitPage({
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs opacity-65">Pan-India & Tier-1 Metro Audience</p>
+                <p className="text-xs opacity-65">City breakdown not provided.</p>
               )}
-              {kit.gender_split && (
+              {kit.gender_split && (Number(kit.gender_split.male) > 0 || Number(kit.gender_split.female) > 0) && (
                 <p className="mt-3 pt-3 border-t border-current/10 text-xs opacity-75">
-                  Gender Split: {kit.gender_split.male ?? 50}% Male / {kit.gender_split.female ?? 50}% Female
+                  Gender Split: {Number(kit.gender_split.male) || 0}% Male / {Number(kit.gender_split.female) || 0}% Female
                 </p>
               )}
             </div>
