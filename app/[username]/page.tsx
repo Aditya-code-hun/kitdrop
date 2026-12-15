@@ -43,9 +43,16 @@ export default async function PublicKitPage({
       ? 'bg-zinc-950/70 border-zinc-800'
       : 'bg-zinc-50/90 border-zinc-200/80';
 
-  const topCities: { city: string; percentage: number }[] = Array.isArray(kit.top_cities)
+  // Audience demographics are shown only for kits created after the explicit Insights upload flow.
+  // Older records have no reliable provenance, so their stored demographic values are not trusted.
+  const insightsVerified = kit.insights_verified === true;
+  const topCities: { city: string; percentage: number }[] = insightsVerified && Array.isArray(kit.top_cities)
     ? kit.top_cities
     : [];
+  const displayMetric = (value: number | string | null | undefined) => {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) && numeric > 0 ? numeric.toLocaleString('en-IN') : 'Not provided';
+  };
   const brandFits: string[] = Array.isArray(kit.brand_fit_categories)
     ? kit.brand_fit_categories
     : [];
@@ -76,11 +83,6 @@ export default async function PublicKitPage({
               </h1>
               <p className="text-sm opacity-70 mt-0.5">@{profile.instagram_handle}</p>
             </div>
-            <div className="text-left sm:text-right">
-              <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600">
-                
-              </span>
-            </div>
           </div>
 
           {/* Positioning & Bio */}
@@ -100,7 +102,7 @@ export default async function PublicKitPage({
                 <Users className="w-3.5 h-3.5 text-emerald-500" /> Followers
               </div>
               <p className="text-xl sm:text-2xl font-extrabold">
-                {Number(kit.followers).toLocaleString()}
+                {insightsVerified ? displayMetric(kit.followers) : 'Not provided'}
               </p>
             </div>
             <div className={`p-4 rounded-2xl border ${cardClasses}`}>
@@ -108,7 +110,7 @@ export default async function PublicKitPage({
                 <TrendingUp className="w-3.5 h-3.5 text-emerald-500" /> 30-Day Reach
               </div>
               <p className="text-xl sm:text-2xl font-extrabold">
-                {Number(kit.accounts_reached).toLocaleString()}
+                {insightsVerified ? displayMetric(kit.accounts_reached) : 'Not provided'}
               </p>
             </div>
             <div className={`p-4 rounded-2xl border ${cardClasses}`}>
@@ -116,7 +118,7 @@ export default async function PublicKitPage({
                 <Sparkles className="w-3.5 h-3.5 text-emerald-500" /> Engagement
               </div>
               <p className="text-xl sm:text-2xl font-extrabold text-emerald-600">
-                {kit.engagement_rate}%
+                {insightsVerified && Number(kit.engagement_rate) > 0 ? `${kit.engagement_rate}%` : 'Not provided'}
               </p>
             </div>
           </div>
@@ -139,7 +141,7 @@ export default async function PublicKitPage({
               ) : (
                 <p className="text-xs opacity-65">City breakdown not provided.</p>
               )}
-              {kit.gender_split && (Number(kit.gender_split.male) > 0 || Number(kit.gender_split.female) > 0) && (
+              {insightsVerified && kit.gender_split && (Number(kit.gender_split.male) > 0 || Number(kit.gender_split.female) > 0) && (
                 <p className="mt-3 pt-3 border-t border-current/10 text-xs opacity-75">
                   Gender Split: {Number(kit.gender_split.male) || 0}% Male / {Number(kit.gender_split.female) || 0}% Female
                 </p>
