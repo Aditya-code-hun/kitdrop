@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import KitActions from '@/components/media-kit/KitActions';
-import { Sparkles, CheckCircle2, MapPin, Users, TrendingUp } from 'lucide-react';
+import { Sparkles, MapPin, Users, TrendingUp } from 'lucide-react';
 
 export default async function PublicKitPage({
   params,
@@ -64,8 +64,8 @@ export default async function PublicKitPage({
           username={profile.username}
           creatorName={profile.full_name || profile.username}
           niche={profile.niche}
-          followers={kit.followers}
-          engagementRate={kit.engagement_rate}
+          followers={insightsUploaded && Number(kit.followers) > 0 ? Number(kit.followers) : null}
+          engagementRate={insightsUploaded && Number(kit.engagement_rate) > 0 ? Number(kit.engagement_rate) : null}
         />
 
         {/* Printable Media Kit Sheet */}
@@ -76,7 +76,7 @@ export default async function PublicKitPage({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-current/10 pb-6">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-2">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Creator Media Kit • {profile.niche}
+                Creator Media Kit • {profile.niche}
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
                 {profile.full_name}
