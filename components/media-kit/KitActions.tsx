@@ -26,7 +26,7 @@ export default function KitActions({
       : `https://kitdrop-three.vercel.app/${username}`;
 
   const whatsappText = encodeURIComponent(
-    `Hi! Sharing ${creatorName}'s (${niche}) verified Instagram Media Kit — ${followers.toLocaleString()} followers, ${engagementRate}% engagement, & campaign rates:\n${kitUrl}`
+    `Hi! Sharing ${creatorName}'s (${niche}) Instagram media kit — ${followers.toLocaleString()} followers, ${engagementRate}% engagement, & campaign rates:\n${kitUrl}`
   );
 
   function handleCopy() {
