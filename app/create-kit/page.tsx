@@ -143,6 +143,7 @@ export default function CreateKitPage() {
         rate_reel: Number(kitData.rates.reel),
         rate_story: Number(kitData.rates.story),
         rate_post: Number(kitData.rates.post),
+        insights_verified: true,
         is_published: true,
         updated_at: new Date().toISOString(),
       },
@@ -221,7 +222,7 @@ export default function CreateKitPage() {
                 <label className="block text-xs text-zinc-400 mb-1">Followers</label>
                 <input
                   type="number"
-                  value={kitData.followers}
+                  value={kitData.followers > 0 ? kitData.followers : ''}
                   onChange={(e) => setKitData({ ...kitData, followers: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm"
                 />
@@ -230,7 +231,7 @@ export default function CreateKitPage() {
                 <label className="block text-xs text-zinc-400 mb-1">30d Reach</label>
                 <input
                   type="number"
-                  value={kitData.accountsReached}
+                  value={kitData.accountsReached > 0 ? kitData.accountsReached : ''}
                   onChange={(e) => setKitData({ ...kitData, accountsReached: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm"
                 />
@@ -240,7 +241,7 @@ export default function CreateKitPage() {
                 <input
                   type="number"
                   step="0.1"
-                  value={kitData.engagementRate}
+                  value={kitData.engagementRate > 0 ? kitData.engagementRate : ''}
                   onChange={(e) => setKitData({ ...kitData, engagementRate: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm"
                 />
