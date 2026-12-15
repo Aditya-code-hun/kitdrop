@@ -143,7 +143,7 @@ export default function CreateKitPage() {
         rate_reel: Number(kitData.rates.reel),
         rate_story: Number(kitData.rates.story),
         rate_post: Number(kitData.rates.post),
-        insights_verified: true,
+        insights_uploaded: true,
         is_published: true,
         updated_at: new Date().toISOString(),
       },
